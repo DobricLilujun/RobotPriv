@@ -1,5 +1,4 @@
-def main():
-    print("Hello from robotpriv!")
+from robotpriv.cli import main
 
 
 if __name__ == "__main__":

@@ -1,0 +1,3 @@
+[console_scripts]
+robotpriv-demo = robotpriv.cli:main
+robotpriv-web = robotpriv.web:main
