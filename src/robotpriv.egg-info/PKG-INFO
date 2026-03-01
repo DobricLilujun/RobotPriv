@@ -1,0 +1,37 @@
+Metadata-Version: 2.4
+Name: robotpriv
+Version: 0.1.0
+Summary: RobotPriv - GO2 interactive demo with VLM-powered vision and voice control
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: unitree_sdk2py
+Requires-Dist: opencv-python>=4.8.0
+Requires-Dist: numpy>=1.24.0
+Requires-Dist: requests>=2.28.0
+Requires-Dist: Pillow>=9.0.0
+Provides-Extra: pytorch
+Requires-Dist: torch>=2.0.0; extra == "pytorch"
+Requires-Dist: transformers>=4.40.0; extra == "pytorch"
+Provides-Extra: gguf
+Requires-Dist: requests>=2.28.0; extra == "gguf"
+Provides-Extra: voice
+Requires-Dist: vosk>=0.3.45; extra == "voice"
+Requires-Dist: sounddevice>=0.4.6; extra == "voice"
+Provides-Extra: voice-google
+Requires-Dist: SpeechRecognition>=3.10.0; extra == "voice-google"
+Requires-Dist: pyaudio>=0.2.13; extra == "voice-google"
+Provides-Extra: web
+Requires-Dist: fastapi>=0.110.0; extra == "web"
+Requires-Dist: uvicorn[standard]>=0.27.0; extra == "web"
+Requires-Dist: websockets>=12.0; extra == "web"
+Provides-Extra: all
+Requires-Dist: robotpriv[gguf,pytorch,voice,web]; extra == "all"
+
+# RobotPriv
+
+
+RobotPriv is a privacy protection project that aims to develop innovative solutions for safeguarding personal privacy in the age of ubiquitous robotic systems and sensors. 
+
+<div align="center">
+  <img src="assets/photos/Logo.png" alt="RobotPriv Logo" width="50%">
+</div>

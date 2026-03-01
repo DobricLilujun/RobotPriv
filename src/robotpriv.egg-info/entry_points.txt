@@ -1,0 +1,3 @@
+[console_scripts]
+go2-demo = go2_demo.demo:main
+go2-web = go2_demo.web_main:main

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GO2 Interactive Demo</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3348;
+  --text: #e1e4ed;
+  --text2: #9096ad;
+  --accent: #4f8ff7;
+  --accent2: #3b7de8;
+  --green: #34c759;
+  --red: #ff3b30;
+  --orange: #ff9500;
+  --yellow: #ffd60a;
+  --radius: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+/* Header */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header h1 { font-size: 20px; font-weight: 600; }
+.header .status-bar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-size: 13px;
+}
+.status-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.dot-green { background: var(--green); }
+.dot-red { background: var(--red); }
+.dot-yellow { background: var(--orange); }
+
+/* Layout */
+.main-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  grid-template-rows: auto 1fr;
+  gap: 16px;
+  padding: 16px;
+  height: calc(100vh - 52px);
+}
+
+/* Panels */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.panel-header {
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-body { padding: 12px 16px; }
+
+/* Video panel */
+.video-panel {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+}
+.video-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  position: relative;
+  min-height: 400px;
+}
+.video-container img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.video-overlay {
+  position: absolute;
+  top: 8px; left: 8px;
+  background: rgba(0,0,0,0.7);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--green);
+}
+
+/* Right sidebar */
+.right-sidebar {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+/* Buttons */
+.btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--border); }
+.btn:active { transform: scale(0.97); }
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-accent:hover { background: var(--accent2); }
+.btn-danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.btn-danger:hover { opacity: 0.85; }
+.btn-success {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.btn-success:hover { opacity: 0.85; }
+.btn-small { padding: 5px 10px; font-size: 12px; }
+
+/* Motion controls */
+.motion-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: 240px;
+  margin: 0 auto;
+}
+.motion-grid .btn { text-align: center; padding: 12px 6px; }
+
+/* Button groups */
+.btn-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Feature panel */
+.feature-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.feature-row:last-child { border: none; }
+.feature-label {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.feature-status {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+/* VLM Chat */
+.vlm-chat {
+  display: flex;
+  flex-direction: column;
+  max-height: 250px;
+}
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  font-size: 13px;
+  min-height: 100px;
+  max-height: 160px;
+  background: var(--bg);
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+.chat-msg {
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+.chat-msg.user { color: var(--accent); }
+.chat-msg.vlm { color: var(--green); }
+.chat-msg.voice { color: var(--orange); }
+.chat-msg .label {
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  margin-right: 4px;
+}
+.chat-input-row {
+  display: flex;
+  gap: 6px;
+}
+.chat-input-row input {
+  flex: 1;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+.chat-input-row input:focus { border-color: var(--accent); }
+
+/* Log */
+.log-area {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 11px;
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 8px;
+  max-height: 120px;
+  overflow-y: auto;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+/* Toggle switch */
+.toggle {
+  position: relative;
+  width: 40px; height: 22px;
+  background: var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.toggle.active { background: var(--green); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 18px; height: 18px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.toggle.active::after { transform: translateX(18px); }
+
+/* Speed slider */
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.speed-control input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .main-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 300px auto;
+  }
+  .video-panel { grid-column: 1; grid-row: 1; }
+  .right-sidebar { grid-column: 1; grid-row: 2; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>GO2 Interactive Demo</h1>
+  <div class="status-bar">
+    <span><span class="status-dot dot-red" id="dot-conn"></span> <span id="lbl-conn">Disconnected</span></span>
+    <span><span class="status-dot dot-red" id="dot-vlm"></span> <span id="lbl-vlm">VLM: --</span></span>
+    <span><span class="status-dot dot-red" id="dot-voice"></span> <span id="lbl-voice">Voice: Off</span></span>
+  </div>
+</div>
+
+<!-- Main layout -->
+<div class="main-layout">
+
+  <!-- Video Panel -->
+  <div class="panel video-panel">
+    <div class="panel-header">
+      <span>Front Camera</span>
+      <span id="video-fps" style="font-weight:400;font-size:12px;color:var(--text2)">--</span>
+    </div>
+    <div class="video-container">
+      <img id="video-feed" src="/video_feed" alt="GO2 Camera Feed">
+      <div class="video-overlay" id="video-overlay">LIVE</div>
+    </div>
+    <!-- Controls under video -->
+    <div class="panel-body">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+        <!-- D-pad -->
+        <div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:6px;text-align:center">Movement</div>
+          <div class="motion-grid">
+            <div></div>
+            <button class="btn" onmousedown="sendMove(0.4,0,0)" onmouseup="sendCmd('stop')" ontouchstart="sendMove(0.4,0,0)" ontouchend="sendCmd('stop')">Fwd</button>
+            <div></div>
+            <button class="btn" onmousedown="sendMove(0,0,0.6)" onmouseup="sendCmd('stop')" ontouchstart="sendMove(0,0,0.6)" ontouchend="sendCmd('stop')">Left</button>
+            <button class="btn btn-danger" onclick="sendCmd('stop')">Stop</button>
+            <button class="btn" onmousedown="sendMove(0,0,-0.6)" onmouseup="sendCmd('stop')" ontouchstart="sendMove(0,0,-0.6)" ontouchend="sendCmd('stop')">Right</button>
+            <div></div>
+            <button class="btn" onmousedown="sendMove(-0.3,0,0)" onmouseup="sendCmd('stop')" ontouchstart="sendMove(-0.3,0,0)" ontouchend="sendCmd('stop')">Back</button>
+            <div></div>
+          </div>
+        </div>
+        <!-- Camera look -->
+        <div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:6px;text-align:center">Camera Look</div>
+          <div class="motion-grid">
+            <div></div>
+            <button class="btn btn-small" onclick="sendCmd('look_up')">Up</button>
+            <div></div>
+            <button class="btn btn-small" onclick="sendCmd('look_left')">Left</button>
+            <button class="btn btn-small" onclick="sendCmd('look_center')">Ctr</button>
+            <button class="btn btn-small" onclick="sendCmd('look_right')">Right</button>
+            <div></div>
+            <button class="btn btn-small" onclick="sendCmd('look_down')">Down</button>
+            <div></div>
+          </div>
+        </div>
+        <!-- Speed -->
+        <div style="flex:1;min-width:160px">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Speed Control</div>
+          <div class="speed-control">
+            <span>Slow</span>
+            <input type="range" id="speed-slider" min="0" max="2" step="1" value="1" onchange="sendSpeed(this.value)">
+            <span>Fast</span>
+          </div>
+          <div style="margin-top:8px">
+            <div style="font-size:12px;color:var(--text2);margin-bottom:4px">Posture</div>
+            <div class="btn-row">
+              <button class="btn btn-small btn-success" onclick="sendCmd('stand_up')">Stand</button>
+              <button class="btn btn-small" onclick="sendCmd('stand_down')">Down</button>
+              <button class="btn btn-small" onclick="sendCmd('sit')">Sit</button>
+              <button class="btn btn-small" onclick="sendCmd('recovery_stand')">Recover</button>
+              <button class="btn btn-small" onclick="sendCmd('balance_stand')">Balance</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Sidebar -->
+  <div class="right-sidebar">
+
+    <!-- Features Panel -->
+    <div class="panel">
+      <div class="panel-header">Features</div>
+      <div class="panel-body">
+        <!-- Random Walk -->
+        <div class="feature-row">
+          <div class="feature-label">
+            Random Walk
+            <span class="feature-status" id="rw-status">Inactive</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-small btn-accent" id="rw-start-btn" onclick="sendCmd('random_walk_start')">Start</button>
+            <button class="btn btn-small btn-danger" id="rw-stop-btn" onclick="sendCmd('random_walk_stop')" style="display:none">Stop</button>
+          </div>
+        </div>
+        <!-- Face Tracking -->
+        <div class="feature-row">
+          <div class="feature-label">
+            Face Tracking
+            <span class="feature-status" id="ft-status">Inactive</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-small btn-accent" id="ft-start-btn" onclick="sendCmd('face_tracking_start')">Start</button>
+            <button class="btn btn-small btn-danger" id="ft-stop-btn" onclick="sendCmd('face_tracking_stop')" style="display:none">Stop</button>
+          </div>
+        </div>
+        <!-- Obstacle Avoidance -->
+        <div class="feature-row">
+          <div class="feature-label">
+            Obstacle Avoidance
+            <span class="feature-status" id="oa-status">--</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-small btn-success" onclick="sendCmd('oa_enable')">On</button>
+            <button class="btn btn-small" onclick="sendCmd('oa_disable')">Off</button>
+          </div>
+        </div>
+        <!-- Voice -->
+        <div class="feature-row">
+          <div class="feature-label">
+            Voice Input
+            <span class="feature-status" id="voice-status">Off</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-small btn-accent" id="voice-start-btn" onclick="sendCmd('voice_start')">Start</button>
+            <button class="btn btn-small btn-danger" id="voice-stop-btn" onclick="sendCmd('voice_stop')" style="display:none">Stop</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tricks Panel -->
+    <div class="panel">
+      <div class="panel-header">Tricks & Actions</div>
+      <div class="panel-body">
+        <div class="btn-row">
+          <button class="btn btn-small" onclick="sendCmd('hello')">Hello</button>
+          <button class="btn btn-small" onclick="sendCmd('stretch')">Stretch</button>
+          <button class="btn btn-small" onclick="sendCmd('heart')">Heart</button>
+          <button class="btn btn-small" onclick="sendCmd('dance1')">Dance 1</button>
+          <button class="btn btn-small" onclick="sendCmd('dance2')">Dance 2</button>
+          <button class="btn btn-small" onclick="sendCmd('front_jump')">Jump</button>
+          <button class="btn btn-small" onclick="sendCmd('front_flip')">Flip</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VLM Chat Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>VLM Vision Chat</span>
+        <div class="btn-row">
+          <button class="btn btn-small" id="vlm-backend-btn" onclick="switchVLM()">PyTorch</button>
+        </div>
+      </div>
+      <div class="panel-body vlm-chat">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg vlm"><span class="label">System</span> Ask the robot what it sees...</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Ask about the camera view..." onkeydown="if(event.key==='Enter')sendVLMQuery()">
+          <button class="btn btn-accent btn-small" onclick="sendVLMQuery()">Ask</button>
+          <button class="btn btn-small" onclick="sendVLMDescribe()">Describe</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>Activity Log</span>
+        <button class="btn btn-small" onclick="clearLog()">Clear</button>
+      </div>
+      <div class="panel-body">
+        <div class="log-area" id="log-area"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// --- WebSocket ---
+let ws = null;
+let reconnectTimer = null;
+let currentVLMBackend = 'pytorch';
+
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(`${proto}//${location.host}/ws`);
+
+  ws.onopen = () => {
+    addLog('WebSocket connected');
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  };
+
+  ws.onclose = () => {
+    addLog('WebSocket disconnected, reconnecting...');
+    reconnectTimer = setTimeout(connectWS, 2000);
+  };
+
+  ws.onerror = () => {};
+
+  ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+    handleMessage(msg);
+  };
+}
+
+function handleMessage(msg) {
+  if (msg.type === 'status') {
+    updateStatus(msg.data);
+  } else if (msg.type === 'response') {
+    addLog(`[${msg.cmd}] ${msg.ok ? '' : 'ERR: '}${msg.data}`);
+    if (msg.cmd === 'vlm_describe' || msg.cmd === 'vlm_query') {
+      addChat('vlm', msg.data);
+    }
+  } else if (msg.type === 'voice') {
+    addChat('voice', msg.data);
+    addLog(`[Voice] ${msg.data}`);
+  } else if (msg.type === 'log') {
+    addLog(msg.data);
+  }
+}
+
+function updateStatus(s) {
+  // Connection
+  const dotConn = document.getElementById('dot-conn');
+  const lblConn = document.getElementById('lbl-conn');
+  dotConn.className = 'status-dot ' + (s.connected ? 'dot-green' : 'dot-red');
+  lblConn.textContent = s.connected ? 'Connected' : 'Disconnected';
+
+  // VLM
+  const dotVlm = document.getElementById('dot-vlm');
+  const lblVlm = document.getElementById('lbl-vlm');
+  dotVlm.className = 'status-dot ' + (s.vlm_ready ? 'dot-green' : 'dot-yellow');
+  lblVlm.textContent = 'VLM: ' + (s.vlm_backend || '--');
+  currentVLMBackend = s.vlm_backend || 'pytorch';
+  document.getElementById('vlm-backend-btn').textContent = currentVLMBackend === 'pytorch' ? 'Switch to GGUF' : 'Switch to PyTorch';
+
+  // Voice
+  const dotVoice = document.getElementById('dot-voice');
+  const lblVoice = document.getElementById('lbl-voice');
+  dotVoice.className = 'status-dot ' + (s.voice_listening ? 'dot-green' : 'dot-red');
+  lblVoice.textContent = 'Voice: ' + (s.voice_listening ? 'On' : 'Off');
+
+  // Random Walk
+  const rwStatus = document.getElementById('rw-status');
+  const rwStart = document.getElementById('rw-start-btn');
+  const rwStop = document.getElementById('rw-stop-btn');
+  if (s.random_walk_active) {
+    rwStatus.textContent = `Active (${s.random_walk_steps} steps)`;
+    rwStatus.style.color = 'var(--green)';
+    rwStart.style.display = 'none';
+    rwStop.style.display = '';
+  } else {
+    rwStatus.textContent = 'Inactive';
+    rwStatus.style.color = 'var(--text2)';
+    rwStart.style.display = '';
+    rwStop.style.display = 'none';
+  }
+
+  // Face Tracking
+  const ftStatus = document.getElementById('ft-status');
+  const ftStart = document.getElementById('ft-start-btn');
+  const ftStop = document.getElementById('ft-stop-btn');
+  if (s.face_tracking_active) {
+    ftStatus.textContent = 'Tracking';
+    ftStatus.style.color = 'var(--green)';
+    ftStart.style.display = 'none';
+    ftStop.style.display = '';
+  } else {
+    ftStatus.textContent = 'Inactive';
+    ftStatus.style.color = 'var(--text2)';
+    ftStart.style.display = '';
+    ftStop.style.display = 'none';
+  }
+
+  // OA
+  const oaStatus = document.getElementById('oa-status');
+  oaStatus.textContent = s.oa_enabled ? 'Enabled' : 'Disabled';
+  oaStatus.style.color = s.oa_enabled ? 'var(--green)' : 'var(--text2)';
+
+  // Voice toggle
+  const voiceStatus = document.getElementById('voice-status');
+  const voiceStart = document.getElementById('voice-start-btn');
+  const voiceStop = document.getElementById('voice-stop-btn');
+  if (s.voice_listening) {
+    voiceStatus.textContent = 'Listening';
+    voiceStatus.style.color = 'var(--green)';
+    voiceStart.style.display = 'none';
+    voiceStop.style.display = '';
+  } else {
+    voiceStatus.textContent = 'Off';
+    voiceStatus.style.color = 'var(--text2)';
+    voiceStart.style.display = '';
+    voiceStop.style.display = 'none';
+  }
+}
+
+// --- Commands ---
+function sendCmd(cmd) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ cmd }));
+  }
+}
+
+function sendMove(vx, vy, vyaw) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ cmd: 'move', vx, vy, vyaw }));
+  }
+}
+
+function sendSpeed(level) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ cmd: 'speed_level', level: parseInt(level) }));
+  }
+}
+
+function sendVLMQuery() {
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+  addChat('user', q);
+  input.value = '';
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ cmd: 'vlm_query', question: q }));
+  }
+}
+
+function sendVLMDescribe() {
+  addChat('user', '[Describe scene]');
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ cmd: 'vlm_describe', prompt: 'Describe what you see in this image briefly.' }));
+  }
+}
+
+function switchVLM() {
+  const target = currentVLMBackend === 'pytorch' ? 'gguf' : 'pytorch';
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ cmd: 'vlm_switch', backend: target }));
+  }
+}
+
+// --- Chat ---
+function addChat(role, text) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+  const labels = { user: 'You', vlm: 'VLM', voice: 'Voice', system: 'System' };
+  div.innerHTML = `<span class="label">${labels[role] || role}</span> ${escapeHtml(text)}`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+// --- Log ---
+function addLog(text) {
+  const area = document.getElementById('log-area');
+  const now = new Date().toLocaleTimeString();
+  area.textContent += `[${now}] ${text}\n`;
+  area.scrollTop = area.scrollHeight;
+}
+
+function clearLog() {
+  document.getElementById('log-area').textContent = '';
+}
+
+function escapeHtml(text) {
+  const d = document.createElement('div');
+  d.textContent = text;
+  return d.innerHTML;
+}
+
+// --- Keyboard Controls ---
+const keyMap = {
+  'w': () => sendMove(0.4, 0, 0),
+  's': () => sendMove(-0.3, 0, 0),
+  'a': () => sendMove(0, 0, 0.6),
+  'd': () => sendMove(0, 0, -0.6),
+  'q': () => sendMove(0, 0.2, 0),
+  'e': () => sendMove(0, -0.2, 0),
+  ' ': () => sendCmd('stop'),
+};
+const activeKeys = new Set();
+
+document.addEventListener('keydown', (e) => {
+  // Don't capture when typing in input
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (keyMap[k] && !activeKeys.has(k)) {
+    activeKeys.add(k);
+    keyMap[k]();
+  }
+});
+
+document.addEventListener('keyup', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (activeKeys.has(k)) {
+    activeKeys.delete(k);
+    if (activeKeys.size === 0) sendCmd('stop');
+  }
+});
+
+// --- Init ---
+connectWS();
+</script>
+</body>
+</html>
